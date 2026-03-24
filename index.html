@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>飞机大战</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas" width="480" height="800"></canvas>
+        <div id="ui-layer">
+            <div id="score-display">分数: 0</div>
+            <div id="game-over-screen" class="hidden">
+                <h1>游戏结束</h1>
+                <p id="final-score">得分: 0</p>
+                <button id="restart-btn">重新开始</button>
+            </div>
+            <div id="victory-screen" class="hidden">
+                <h1>胜利！</h1>
+                <p>你击败了最终 Boss！</p>
+                <p id="victory-score">得分: 0</p>
+                <button id="victory-restart-btn">再玩一次</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/game.js"></script>
+</body>
+</html>
