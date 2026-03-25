@@ -29,6 +29,84 @@ const restartBtn = document.getElementById('restart-btn');
 const victoryScreen = document.getElementById('victory-screen');
 const victoryScore = document.getElementById('victory-score');
 const victoryRestartBtn = document.getElementById('victory-restart-btn');
+const musicToggle = document.getElementById('music-toggle');
+
+// Audio System using Web Audio API for synthetic BGM
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let bgmOscillator = null;
+let bgmGainNode = null;
+let isMusicPlaying = false;
+
+// A simple sequence of notes (frequencies in Hz) for an arcade feel
+const bgmNotes = [
+    220, 220, 330, 330, 293.66, 293.66, 261.63, 261.63,
+    220, 220, 196, 196, 220, 220, 330, 330
+];
+let currentNoteIndex = 0;
+let bgmInterval = null;
+
+function playNextNote() {
+    if (!isMusicPlaying || audioCtx.state !== 'running') return;
+    
+    const freq = bgmNotes[currentNoteIndex];
+    
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime); // low volume
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+    
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+    
+    currentNoteIndex = (currentNoteIndex + 1) % bgmNotes.length;
+}
+
+function startBGM() {
+    if (isMusicPlaying) return;
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    isMusicPlaying = true;
+    musicToggle.innerText = '🔊';
+    if (!bgmInterval) {
+        bgmInterval = setInterval(playNextNote, 200); // 200ms per note (16th notes at 75BPM)
+    }
+}
+
+function stopBGM() {
+    isMusicPlaying = false;
+    musicToggle.innerText = '🔇';
+    if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+    }
+}
+
+function toggleBGM() {
+    if (isMusicPlaying) {
+        stopBGM();
+    } else {
+        startBGM();
+    }
+}
+
+musicToggle.addEventListener('click', toggleBGM);
+
+// Auto-start music on first user interaction to comply with browser autoplay policies
+const startMusicOnInteract = () => {
+    startBGM();
+    document.removeEventListener('pointerdown', startMusicOnInteract);
+    document.removeEventListener('keydown', startMusicOnInteract);
+};
+document.addEventListener('pointerdown', startMusicOnInteract);
+document.addEventListener('keydown', startMusicOnInteract);
 
 // Game state
 let score = 0;
